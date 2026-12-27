@@ -1714,7 +1714,8 @@ addEventListener('DOMContentLoaded', () => {
   el('view-sheets').insertAdjacentHTML('beforeend', `<div id="bel" class="space-y-4 text-sm">
   <div class="kartu p-4"><h3 class="font-bold text-lg">Pembukuan</h3><div id="b-tab" class="flex flex-wrap gap-2 my-2">${['Ringkasan','Belanja','Biaya & Modal','Stok','Resep'].map((t, i) => `<button class="chip" data-t="${i}">${t}</button>`).join('')}</div>
     <div class="flex flex-wrap gap-2 items-center">${['Hari ini','7 hari','Bulan ini','Bulan lalu'].map((t, i) => `<button class="chip" data-p="${i}">${t}</button>`).join('')}<input id="b-dari" type="date" value="${hari.slice(0, 8)}01" style="width:auto"><input id="b-sampai" type="date" value="${hari}" style="width:auto"></div><p id="b-info"></p></div>
-  <section class="space-y-4"><div id="b-ring" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div><p id="b-kurang" class="text-red-700"></p>${kartu('Untung per menu', tabel('b-menu'))}<button id="b-unduh" class="chip">Unduh laporan (CSV)</button></section>
+  <section class="space-y-4"><div id="b-ring" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div><p id="b-kurang" class="text-red-700"></p>${kartu('Untung per menu', tabel('b-menu'))}<button id="b-unduh" class="chip">Unduh laporan (CSV)</button>
+  <div class="kartu p-4"><b class="text-red-700">Reset data uji coba</b><p class="text-xs my-2">Mengosongkan penjualan, belanja, stok, dan biaya di SEMUA tanggal. Akun dan menu tetap ada.</p><label class="flex gap-2 mb-2"><input id="x-resep" type="checkbox" style="width:auto">Hapus resep juga</label><button id="x-reset" class="merah rounded-xl font-bold p-2">Reset data</button></div></section>
   <section class="space-y-4">${kartu('Catat belanja bahan', `<div id="b-cepat" class="flex flex-wrap gap-2 my-2"></div><div class="grid sm:grid-cols-4 gap-2"><input id="b-item" list="b-daftar" placeholder="Nama bahan"><datalist id="b-daftar"></datalist><input id="b-qty" type="number" step="any" placeholder="Jumlah"><select id="b-sat">${SAT}</select><input id="b-total" type="number" placeholder="Total bayar (Rp)"></div>
     <label class="flex gap-2 my-2"><input id="b-awal" type="checkbox" style="width:auto">Ini stok yang sudah ada (bukan belanja baru)</label>${tombol('b-simpan', 'Simpan belanja')}`)}${kartu('Riwayat belanja', tabel('h-beli'))}</section>
   <section class="space-y-4">${kartu('Biaya, modal, prive', `<div id="y-cepat" class="flex flex-wrap gap-2 my-2"></div><div class="grid sm:grid-cols-4 gap-2"><select id="y-jenis"><option>Sewa</option><option value="Beban">Biaya lain</option><option>Modal</option><option>Prive</option></select><input id="y-item" placeholder="Keterangan (Gaji, Listrik)"><input id="y-total" type="number" placeholder="Nominal (Rp)">${tombol('y-simpan', 'Simpan')}</div>`)}${kartu('Riwayat', tabel('h-biaya'))}</section>
@@ -1778,6 +1779,19 @@ addEventListener('DOMContentLoaded', () => {
   el('r-kopi').onclick = async () => {
     const asal = D.resep.filter(x => x.menu === el('r-salin').value), menu = el('r-menu').value;
     for (const x of asal) if (!await muat({ aksi: 'resep', menu, bahan: x.bahan, qty: x.qty, satuan: x.satuan })) break;
+  };
+  el('x-reset').onclick = async () => {
+    if (prompt('Ketik RESET untuk mengosongkan data uji coba') !== 'RESET') return;
+    const btn = el('x-reset'); btn.disabled = true; el('b-info').textContent = 'Mereset...';
+    try {
+      await flush();
+      if (outbox.length) throw new Error('Masih ada data belum terkirim, coba lagi.');
+      const r = await api('reset', { konfirmasi: 'RESET', resep: el('x-resep').checked });
+      if (r.login) return sesiHabis();
+      if (!r.ok) throw new Error(r.error);
+      clearCart(); await pull(); await muat(); showToast('Data sudah direset');
+    } catch (e) { el('b-info').textContent = 'Gagal reset: ' + e.message; }
+    finally { btn.disabled = false; }
   };
   el('r-menu').onchange = isiResep;
   el('b-item').onchange = () => { const s = D && D.stok.find(x => x.item === el('b-item').value); if (s) el('b-sat').value = s.satuan; };
