@@ -1708,15 +1708,18 @@ body.kasir #side nav button.milik-owner,body.kasir #bel{display:none!important}
 // ===== BELANJA (OWNER) =====
 addEventListener('DOMContentLoaded', () => {
   const hari = tanggal(), pilih = a => a.map(x => `<option>${x}</option>`).join('');
+  const SAT = pilih(['kg','gram','liter','ml','pcs','pack','ikat','tabung']);
+  const kartu = (judul, isi) => `<div class="kartu p-4" style="overflow-x:auto"><b class="text-base">${judul}</b>${isi}</div>`;
+  const tabel = id => `<table class="w-full"><tbody id="${id}"></tbody></table>`;
   el('view-sheets').insertAdjacentHTML('beforeend', `<div id="bel" class="space-y-4 text-sm">
-  <div class="kartu p-4"><h3 class="font-bold text-lg">Belanja &amp; Pembukuan</h3>
-    <div class="grid sm:grid-cols-4 gap-2 mt-2"><input id="b-tgl" type="date" value="${hari}"><select id="b-jenis">${pilih(['Pembelian','Pemakaian','Beban','Modal','Prive'])}</select>
-    <input id="b-item" list="b-daftar" placeholder="Nama barang / keperluan"><datalist id="b-daftar"></datalist><input id="b-qty" type="number" min="0" step="any" placeholder="Qty">
-    <input id="b-harga" type="number" min="0" placeholder="Harga per unit / nominal"><select id="b-metode">${pilih(['Tunai','Transfer','QRIS'])}</select><input id="b-cat" placeholder="Catatan"><button id="b-simpan" class="merah rounded-xl font-bold p-2">Simpan</button></div>
-    <p class="text-xs mt-2">Pembelian menambah stok, Pemakaian mengurangi stok. Beban, Modal, Prive: isi nominal saja.</p></div>
-  <div class="kartu p-4"><div class="flex flex-wrap gap-2 items-center">Periode <input id="b-dari" type="date" value="${hari.slice(0, 8)}01" style="width:auto"> s/d <input id="b-sampai" type="date" value="${hari}" style="width:auto"></div><p id="b-info" class="mt-2"></p><div id="b-ring" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-2"></div></div>
-  <div class="kartu p-4" style="overflow-x:auto"><b>Stok sekarang</b><table class="w-full"><tbody id="b-stok"></tbody></table></div>
-  <div class="kartu p-4" style="overflow-x:auto"><b>Riwayat</b><table class="w-full"><tbody id="b-isi"></tbody></table></div></div>`);
+  <div class="kartu p-4"><h3 class="font-bold text-lg">Pembukuan Usaha</h3><div class="flex flex-wrap gap-2 items-center mt-2">Periode <input id="b-dari" type="date" value="${hari.slice(0, 8)}01" style="width:auto"> s/d <input id="b-sampai" type="date" value="${hari}" style="width:auto"></div>
+    <p id="b-info" class="mt-2"></p><div id="b-ring" class="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-2"></div><p id="b-kurang" class="mt-2 text-red-700"></p></div>
+  ${kartu('1. Catat transaksi', `<div class="grid sm:grid-cols-4 gap-2 mt-2"><input id="b-tgl" type="date" value="${hari}"><select id="b-jenis"><option>Pembelian</option><option>Stok Awal</option><option value="Pemakaian">Terbuang / dipakai manual</option><option>Sewa</option><option value="Beban">Beban lain (gaji, listrik)</option><option>Modal</option><option>Prive</option></select>
+    <input id="b-item" list="b-daftar" placeholder="Nama bahan / keperluan"><datalist id="b-daftar"></datalist><input id="b-qty" type="number" min="0" step="any" placeholder="Jumlah"><select id="b-sat">${SAT}</select>
+    <input id="b-harga" type="number" min="0" placeholder="Harga per satuan / nominal"><select id="b-metode">${pilih(['Tunai','Transfer','QRIS'])}</select><input id="b-cat" placeholder="Catatan"><button id="b-simpan" class="merah rounded-xl font-bold p-2">Simpan</button></div>
+    <p class="text-xs mt-2">Sewa, Beban, Modal, Prive cukup isi nominal. Contoh belanja: Kentang, 10, kg, harga per kg.</p>`)}
+  ${kartu('2. Resep (pemakaian bahan per 1 porsi)', `<div class="grid sm:grid-cols-5 gap-2 mt-2"><select id="r-menu"></select><input id="r-bahan" list="b-daftar" placeholder="Bahan"><input id="r-qty" type="number" min="0" step="any" placeholder="Jumlah"><select id="r-sat">${SAT}</select><button id="r-simpan" class="merah rounded-xl font-bold p-2">Simpan resep</button></div><p class="text-xs my-2">Isi jumlah 0 untuk menghapus bahan dari resep.</p>${tabel('r-isi')}`)}
+  ${kartu('Stok bahan', tabel('b-stok'))}${kartu('Untung per menu', tabel('b-menu'))}${kartu('Riwayat transaksi', tabel('b-isi'))}</div>`);
 
   async function muat(extra) {
     el('b-info').textContent = 'Memuat...';
@@ -1725,12 +1728,21 @@ addEventListener('DOMContentLoaded', () => {
       if (r.login) return sesiHabis();
       if (!r.ok) { el('b-info').textContent = r.error; return; }
       const jml = j => r.data.filter(x => x.jenis === j).reduce((a, x) => a + x.total, 0);
-      const beli = jml('Pembelian'), beban = jml('Beban'), modal = jml('Modal'), prive = jml('Prive');
-      el('b-ring').innerHTML = [['Omzet kasir', r.omzet], ['Belanja stok', beli], ['Beban', beban], ['Modal masuk', modal], ['Prive', prive], ['Arus kas bersih', r.omzet + modal - beli - beban - prive]]
-        .map(([t, v]) => `<div class="border rounded-xl p-3">${t}<div class="font-extrabold text-lg">${formatRp(v)}</div></div>`).join('');
-      el('b-stok').innerHTML = r.stok.map(x => `<tr class="border-t"><td>${x.item}</td><td class="${x.sisa <= 0 ? 'text-red-700 font-bold' : ''}">${+x.sisa.toFixed(2)}</td></tr>`).join('') || '<tr><td>Belum ada stok</td></tr>';
+      const beli = jml('Pembelian'), sewa = jml('Sewa'), beban = jml('Beban'), modal = jml('Modal'), prive = jml('Prive');
+      const kotor = r.omzet - r.hpp, bersihnya = kotor - sewa - beban - r.terbuang;
+      const rp = v => (v < 0 ? '-' : '') + formatRp(Math.round(Math.abs(v))), angka = v => +v.toFixed(3);
+      const baris = (kepala, isi) => isi.length ? [kepala].concat(isi).map((k, i) => `<tr class="border-t ${i ? '' : 'font-bold'}">${k.map(v => `<td>${v}</td>`).join('')}</tr>`).join('') : '<tr><td>Belum ada data</td></tr>';
+      el('b-ring').innerHTML = [['Omzet', r.omzet], ['HPP terjual', r.hpp], ['Laba kotor', kotor], ['Sewa', sewa], ['Beban lain', beban], ['Bahan terbuang', r.terbuang], [bersihnya < 0 ? 'RUGI BERSIH' : 'LABA BERSIH', bersihnya], ['Belanja bahan', beli], ['Modal masuk', modal], ['Prive', prive], ['Arus kas', r.omzet + modal - beli - sewa - beban - prive], ['Nilai stok', r.stok.reduce((a, x) => a + x.nilai, 0)]]
+        .map(([t, v]) => `<div class="border rounded-xl p-3">${t}<div class="font-extrabold text-lg ${v < 0 ? 'text-red-700' : ''}">${rp(v)}</div></div>`).join('');
+      el('b-kurang').textContent = r.kurang.length ? 'HPP belum lengkap, laba bisa terlihat lebih besar. Belum diisi: ' + r.kurang.join(', ') : '';
+      el('b-stok').innerHTML = baris(['Bahan', 'Sisa', 'Harga rata-rata', 'Nilai'], r.stok.map(x => [x.item, `<span class="${x.sisa <= 0 ? 'text-red-700 font-bold' : ''}">${angka(x.sisa)} ${x.satuan}</span>`, rp(x.rata) + ' / ' + x.satuan, rp(x.nilai)]));
+      el('b-menu').innerHTML = baris(['Menu', 'Porsi', 'Omzet', 'HPP', 'Laba kotor'], r.menu.map(x => [x.nama, x.porsi, rp(x.omzet), rp(x.hpp), rp(x.omzet - x.hpp)]));
+      el('r-isi').innerHTML = baris(['Menu', 'Bahan', 'Per porsi'], r.resep.map(x => [x.menu, x.bahan, x.qty + ' ' + x.satuan]));
+      const pilihan = el('r-menu').value;
+      el('r-menu').innerHTML = pilih([...menuItems, ...drySeasonings, ...sauces].map(x => x.name).concat('Extra'));
+      if (pilihan) el('r-menu').value = pilihan;
       el('b-daftar').innerHTML = r.stok.map(x => `<option value="${x.item}">`).join('');
-      el('b-isi').innerHTML = r.data.reverse().map(x => `<tr class="border-t"><td>${x.tanggal}</td><td>${x.jenis}</td><td>${x.item}<div class="text-xs">${x.catatan}</div></td><td>${x.qty}</td><td>${formatRp(x.total)}</td><td>${x.metode}</td><td><button class="underline" data-hapus="${x.id}">Hapus</button></td></tr>`).join('') || '<tr><td>Belum ada data di periode ini</td></tr>';
+      el('b-isi').innerHTML = baris(['Tanggal', 'Jenis', 'Item', 'Jumlah', 'Total', ''], r.data.slice().reverse().map(x => [x.tanggal, x.jenis, x.item + `<div class="text-xs">${x.catatan}</div>`, x.satuan ? x.qty + ' ' + x.satuan : '-', rp(x.total), `<button class="underline" data-hapus="${x.id}">Hapus</button>`]));
       el('b-info').textContent = '';
       return true;
     } catch (e) { el('b-info').textContent = 'Gagal memuat. Cek internet.'; }
@@ -1738,16 +1750,19 @@ addEventListener('DOMContentLoaded', () => {
   let idBaru = null;
   el('b-simpan').onclick = async () => {
     const tombol = el('b-simpan'); tombol.disabled = true; idBaru = idBaru || 'B-' + Date.now();
-    const ok = await muat({ aksi: 'tambah', id: idBaru, tanggal: el('b-tgl').value, jenis: el('b-jenis').value, item: el('b-item').value, qty: el('b-qty').value, harga: el('b-harga').value, metode: el('b-metode').value, catatan: el('b-cat').value });
+    const ok = await muat({ aksi: 'tambah', id: idBaru, tanggal: el('b-tgl').value, jenis: el('b-jenis').value, satuan: el('b-sat').value, item: el('b-item').value, qty: el('b-qty').value, harga: el('b-harga').value, metode: el('b-metode').value, catatan: el('b-cat').value });
     if (ok) { idBaru = null; ['b-item', 'b-qty', 'b-harga', 'b-cat'].forEach(i => el(i).value = ''); showToast('Tersimpan'); }
     tombol.disabled = false;
+  };
+  el('r-simpan').onclick = async () => {
+    if (await muat({ aksi: 'resep', menu: el('r-menu').value, bahan: el('r-bahan').value, qty: el('r-qty').value, satuan: el('r-sat').value })) { el('r-bahan').value = el('r-qty').value = ''; showToast('Resep tersimpan'); }
   };
   el('b-isi').onclick = e => { const id = e.target.dataset.hapus; if (id && confirm('Hapus catatan ini?')) muat({ aksi: 'hapus', id }); };
   el('b-dari').onchange = el('b-sampai').onchange = () => muat();
 
   const b = document.createElement('button');
   b.className = 'milik-owner flex items-center gap-2 rounded-xl text-sm font-bold';
-  b.innerHTML = '<i data-lucide="shopping-cart" class="w-4 h-4"></i>Belanja';
+  b.innerHTML = '<i data-lucide="shopping-cart" class="w-4 h-4"></i>Pembukuan';
   b.onclick = () => { halaman('belanja', b); muat(); };
   document.querySelector('#side nav').appendChild(b);
   lucide.createIcons();
