@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'"><meta name="referrer" content="no-referrer">
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=1300">
     <title>Kentang Goreng Jackpot - Sistem Kasir & Dapur</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com/3.4.16"></script>
@@ -1708,18 +1708,18 @@ body.kasir #side nav button.milik-owner,body.kasir #bel{display:none!important}
 <script>
 // ===== PEMBUKUAN (OWNER) =====
 addEventListener('DOMContentLoaded', () => {
-  const hari = tanggal(), opsi = a => a.map(x => `<option>${x}</option>`).join(''), SAT = opsi(['kg','gram','liter','ml','pcs','pack','ikat','tabung']);
+  const hari = tanggal(), opsi = a => a.map(x => `<option>${x}</option>`).join(''), KAT = ['Bahan Pokok','Bumbu','Bahan Jadi','Kemasan','Lainnya'], SATS = ['kg','gram','liter','ml','pcs','pack','ikat','tabung'], SAT = opsi(['kg','gram','liter','ml','pcs','pack','ikat','tabung']);
   const kartu = (j, isi) => `<div class="kartu p-4" style="overflow-x:auto"><b class="text-base">${j}</b>${isi}</div>`;
   const tabel = id => `<table class="w-full"><tbody id="${id}"></tbody></table>`, tombol = (id, t) => `<button id="${id}" class="merah rounded-xl font-bold p-2">${t}</button>`;
   el('view-sheets').insertAdjacentHTML('beforeend', `<div id="bel" class="space-y-4 text-sm">
   <div class="kartu p-4"><h3 class="font-bold text-lg">Pembukuan</h3><div id="b-tab" class="flex flex-wrap gap-2 my-2">${['Ringkasan','Belanja','Biaya & Modal','Stok','Resep'].map((t, i) => `<button class="chip" data-t="${i}">${t}</button>`).join('')}</div>
     <div class="flex flex-wrap gap-2 items-center">${['Hari ini','7 hari','Bulan ini','Bulan lalu'].map((t, i) => `<button class="chip" data-p="${i}">${t}</button>`).join('')}<input id="b-dari" type="date" value="${hari.slice(0, 8)}01" style="width:auto"><input id="b-sampai" type="date" value="${hari}" style="width:auto"></div><p id="b-info"></p></div>
-  <section class="space-y-4"><div id="b-ring" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div><p id="b-kurang" class="text-red-700"></p>${kartu('Untung per menu', tabel('b-menu'))}<button id="b-unduh" class="chip">Unduh laporan (CSV)</button>
+  <section class="space-y-4"><div id="b-ring" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div><p id="b-kurang" class="text-red-700"></p>${kartu('Untung per menu', tabel('b-menu'))}${kartu('Rincian bahan periode ini', tabel('b-rinci'))}<button id="b-unduh" class="chip">Unduh laporan (CSV)</button>
   <div class="kartu p-4"><b class="text-red-700">Reset data uji coba</b><p class="text-xs my-2">Mengosongkan penjualan, belanja, stok, dan biaya di SEMUA tanggal. Akun dan menu tetap ada.</p><label class="flex gap-2 mb-2"><input id="x-resep" type="checkbox" style="width:auto">Hapus resep juga</label><button id="x-reset" class="merah rounded-xl font-bold p-2">Reset data</button></div></section>
-  <section class="space-y-4">${kartu('Catat belanja bahan', `<div id="b-cepat" class="flex flex-wrap gap-2 my-2"></div><div class="grid sm:grid-cols-4 gap-2"><input id="b-item" list="b-daftar" placeholder="Nama bahan"><datalist id="b-daftar"></datalist><input id="b-qty" type="number" step="any" placeholder="Jumlah"><select id="b-sat">${SAT}</select><input id="b-total" type="number" placeholder="Total bayar (Rp)"></div>
+  <section class="space-y-4">${kartu('Scan struk (otomatis)', `<div class="flex gap-2 my-2 items-center"><input id="s-foto" type="file" accept="image/*"><input id="s-tgl" type="date" value="${hari}" style="width:auto"></div><table class="w-full"><tbody id="s-isi"></tbody></table><div class="flex gap-2 mt-2"><button id="s-tambah" class="chip">+ Baris</button>${tombol('s-simpan', 'Sudah dicek, simpan')}</div><details class="mt-2"><summary>Teks asli struk</summary><pre id="s-teks" style="white-space:pre-wrap"></pre></details>`)}${kartu('Catat belanja manual', `<div class="flex gap-2 mt-2"><input id="b-tgl" type="date" value="${hari}" style="width:auto"><select id="b-kat" style="width:auto">${opsi(KAT)}</select></div><div id="b-cepat" class="flex flex-wrap gap-2 my-2"></div><div class="grid sm:grid-cols-4 gap-2"><input id="b-item" list="b-daftar" placeholder="Nama bahan"><datalist id="b-daftar"></datalist><input id="b-qty" type="number" step="any" placeholder="Jumlah"><select id="b-sat">${SAT}</select><input id="b-total" type="number" placeholder="Total bayar (Rp)"></div>
     <label class="flex gap-2 my-2"><input id="b-awal" type="checkbox" style="width:auto">Ini stok yang sudah ada (bukan belanja baru)</label>${tombol('b-simpan', 'Simpan belanja')}`)}${kartu('Riwayat belanja', tabel('h-beli'))}</section>
   <section class="space-y-4">${kartu('Biaya, modal, prive', `<div id="y-cepat" class="flex flex-wrap gap-2 my-2"></div><div class="grid sm:grid-cols-4 gap-2"><select id="y-jenis"><option>Sewa</option><option value="Beban">Biaya lain</option><option>Modal</option><option>Prive</option></select><input id="y-item" placeholder="Keterangan (Gaji, Listrik)"><input id="y-total" type="number" placeholder="Nominal (Rp)">${tombol('y-simpan', 'Simpan')}</div>`)}${kartu('Riwayat', tabel('h-biaya'))}</section>
-  <section class="space-y-4">${kartu('Stok bahan', `<p class="text-xs">Berkurang otomatis dari penjualan. Kalau hitungan fisik lebih sedikit, tekan Cocokkan.</p>${tabel('b-stok')}`)}</section>
+  <section class="space-y-4">${kartu('Stok bahan', `<p class="text-xs">Berkurang otomatis dari penjualan. Kalau hitungan fisik lebih sedikit, tekan Cocokkan.</p>${tabel('b-stok')}`)}${kartu('Produksi adonan / bahan jadi', `<div class="grid sm:grid-cols-4 gap-2 my-2"><input id="p-item" placeholder="Nama hasil (Adonan bulat keju)"><input id="p-qty" type="number" step="any" placeholder="Jadi berapa"><select id="p-sat">${SAT}</select></div>${[0, 1, 2, 3].map(() => `<div class="p-baris grid sm:grid-cols-4 gap-2 mb-2"><input list="b-daftar" placeholder="Bahan dipakai"><input type="number" step="any" placeholder="Jumlah"><select>${SAT}</select></div>`).join('')}${tombol('p-simpan', 'Simpan produksi')}`)}</section>
   <section class="space-y-4">${kartu('Resep per 1 porsi', `<div class="grid sm:grid-cols-3 gap-2 my-2"><select id="r-menu"></select><select id="r-salin"></select>${tombol('r-kopi', 'Salin resep ini')}</div><div class="grid sm:grid-cols-4 gap-2"><input id="r-bahan" list="b-daftar" placeholder="Bahan"><input id="r-qty" type="number" step="any" placeholder="Jumlah (0 = hapus)"><select id="r-sat">${SAT}</select>${tombol('r-simpan', 'Tambah')}</div>${tabel('r-isi')}`)}</section></div>`);
 
   let D = null, tab = 0;
@@ -1739,10 +1739,15 @@ addEventListener('DOMContentLoaded', () => {
     el('b-ring').innerHTML = [[bersihnya < 0 ? 'RUGI BERSIH' : 'LABA BERSIH', bersihnya], ['Omzet', D.omzet], ['HPP terjual', D.hpp], ['Laba kotor', D.omzet - D.hpp], ['Sewa', sewa], ['Biaya lain', beban], ['Bahan terbuang', D.terbuang], ['Belanja bahan', beli], ['Modal masuk', modal], ['Prive', prive], ['Arus kas', D.omzet + modal - beli - sewa - beban - prive], ['Nilai stok', D.stok.reduce((a, x) => a + x.nilai, 0)]]
       .map(([t, v]) => `<div class="kartu p-3">${t}<div class="font-extrabold text-lg ${v < 0 ? 'text-red-700' : ''}">${rp(v)}</div></div>`).join('');
     el('b-kurang').textContent = D.kurang.length ? 'Laba belum akurat. Lengkapi: ' + D.kurang.join(', ') : '';
-    el('b-menu').innerHTML = baris(['Menu', 'Porsi', 'Omzet', 'HPP', 'Untung'], D.menu.sort((a, b) => b.porsi - a.porsi).map(x => [x.nama, x.porsi, rp(x.omzet), rp(x.hpp), rp(x.omzet - x.hpp)]));
-    el('b-stok').innerHTML = baris(['Bahan', 'Sisa', 'Perkiraan habis', 'Nilai', ''], D.stok.map((x, i) => [x.item, `${+x.sisa.toFixed(3)} ${x.satuan}`, x.sisa <= 0 ? '<b class="text-red-700">HABIS</b>' : x.hari == null ? '-' : `<span class="${x.hari <= 3 ? 'text-red-700 font-bold' : ''}">${x.hari} hari lagi</span>`, rp(x.nilai), `<button class="underline" data-cocok="${i}">Cocokkan</button>`]));
-    const riwayat = (id, jenis) => el(id).innerHTML = baris(['Tanggal', 'Item', 'Jumlah', 'Total', ''], D.data.filter(x => jenis.includes(x.jenis)).reverse().map(x => [x.tanggal, `${x.item}<div class="text-xs">${x.jenis}</div>`, x.satuan ? x.qty + ' ' + x.satuan : '-', rp(x.total), `<button class="underline" data-hapus="${x.id}">Hapus</button>`]));
-    riwayat('h-beli', ['Pembelian', 'Stok Awal', 'Pemakaian']); riwayat('h-biaya', ['Sewa', 'Beban', 'Modal', 'Prive']);
+    el('b-menu').innerHTML = baris(['Menu', 'Porsi', 'Omzet', 'HPP', 'Untung'], D.menu.sort((a, b) => b.porsi - a.porsi).map(x => [x.nama + `<div class="text-xs">${Object.entries(x.rinci).map(([n, u]) => `${n} ${+u.qty.toFixed(3)} ${u.satuan} = ${rp(u.rp)}`).join('<br>')}</div>`, x.porsi, rp(x.omzet), rp(x.hpp), rp(x.omzet - x.hpp)]));
+    D.stok.sort((a, b) => a.kategori.localeCompare(b.kategori) || a.item.localeCompare(b.item));
+    el('b-rinci').innerHTML = baris(['Bahan', 'Dibeli', 'Dipakai', 'Sisa'], D.stok.map(x => {
+      const beli = D.data.filter(y => y.jenis === 'Pembelian' && y.item.toLowerCase() === x.item.toLowerCase()).reduce((a, y) => a + y.total, 0);
+      return [`${x.item}<div class="text-xs">${x.kategori} · ${rp(x.rata)}/${x.satuan}</div>`, rp(beli), `${+x.dipakai.toFixed(3)} ${x.satuan} = ${rp(x.dipakai * x.rata)}`, `${+x.sisa.toFixed(3)} ${x.satuan} = ${rp(x.nilai)}`];
+    }));
+    el('b-stok').innerHTML = baris(['Bahan', 'Sisa', 'Perkiraan habis', 'Nilai', ''], D.stok.map((x, i) => [`${x.item}<div class="text-xs">${x.kategori}</div>`, `${+x.sisa.toFixed(3)} ${x.satuan}`, x.sisa <= 0 ? '<b class="text-red-700">HABIS</b>' : x.hari == null ? '-' : `<span class="${x.hari <= 3 ? 'text-red-700 font-bold' : ''}">${x.hari} hari lagi</span>`, rp(x.nilai), `<button class="underline" data-cocok="${i}">Cocokkan</button>`]));
+    const riwayat = (id, jenis) => el(id).innerHTML = baris(['Tanggal', 'Item', 'Jumlah', 'Total', ''], D.data.filter(x => jenis.includes(x.jenis)).reverse().map(x => [x.tanggal, `${x.item}<div class="text-xs">${x.jenis} · ${x.sumber}</div>`, x.satuan ? x.qty + ' ' + x.satuan : '-', rp(x.total), `<button class="underline" data-hapus="${x.id}">Hapus</button>`]));
+    riwayat('h-beli', ['Pembelian', 'Stok Awal', 'Pemakaian', 'Pakai Produksi', 'Hasil Produksi']); riwayat('h-biaya', ['Sewa', 'Beban', 'Modal', 'Prive']);
     el('b-daftar').innerHTML = D.stok.map(x => `<option value="${x.item}">`).join('');
     el('b-cepat').innerHTML = D.stok.map(x => `<button class="chip" data-bahan="${x.item}">${x.item}</button>`).join('');
     el('y-cepat').innerHTML = D.terakhir.map((x, i) => `<button class="chip" data-ulang="${i}">${x.item} ${rp(x.total)}</button>`).join('');
@@ -1769,7 +1774,7 @@ addEventListener('DOMContentLoaded', () => {
   }
   el('b-simpan').onclick = async () => {
     const qty = +el('b-qty').value, total = +el('b-total').value;
-    if (await catat({ jenis: el('b-awal').checked ? 'Stok Awal' : 'Pembelian', item: el('b-item').value, qty, satuan: el('b-sat').value, harga: total / qty })) ['b-item', 'b-qty', 'b-total'].forEach(i => el(i).value = '');
+    if (await catat({ tanggal: el('b-tgl').value, kategori: el('b-kat').value, jenis: el('b-awal').checked ? 'Stok Awal' : 'Pembelian', item: el('b-item').value, qty, satuan: el('b-sat').value, harga: total / qty })) ['b-item', 'b-qty', 'b-total'].forEach(i => el(i).value = '');
   };
   el('y-simpan').onclick = async () => {
     const jenis = el('y-jenis').value;
@@ -1793,6 +1798,73 @@ addEventListener('DOMContentLoaded', () => {
     } catch (e) { el('b-info').textContent = 'Gagal reset: ' + e.message; }
     finally { btn.disabled = false; }
   };
+  // Scan struk: hasil bacaan dicek dulu, baru disimpan
+  let daftar = [];
+  const cari = n => D.stok.find(s => s.item.toLowerCase() === n.toLowerCase());
+  const gambarScan = () => el('s-isi').innerHTML = daftar.map((x, i) => `<tr data-i="${i}" class="border-t"><td><input data-k="item" list="b-daftar" value="${x.item}" placeholder="Nama di data"><div class="text-xs">${x.struk}</div></td><td><input data-k="qty" type="number" step="any" value="${x.qty}" style="width:80px"></td>${[['satuan', SATS], ['kategori', KAT]].map(([k, a]) => `<td><select data-k="${k}">${a.map(o => `<option ${o === x[k] ? 'selected' : ''}>${o}</option>`).join('')}</select></td>`).join('')}<td><input data-k="total" type="number" value="${x.total}" placeholder="Total Rp"></td><td><button class="underline" data-buang="${i}">Buang</button></td></tr>`).join('');
+  const barisBaru = (struk, qty, satuan, total) => {
+    const item = (D.alias[struk.toLowerCase()] || struk), s = cari(item);
+    return { id: 'B-' + Date.now() + daftar.length, struk, item, qty, satuan: satuan || (s ? s.satuan : 'pcs'), kategori: s ? s.kategori : 'Bahan Pokok', total };
+  };
+  function urai(teks) {
+    let lalu = '';
+    teks.split('\n').map(t => t.trim()).filter(Boolean).forEach(t => {
+      if (/total|tunai|cash|kembali|ppn|pajak|diskon|kasir|telp|npwp|jl\.|tanggal/i.test(t)) return;
+      const m = t.match(/^(.*?)\s*(?:rp\.?\s*)?(\d{1,3}(?:[.,]\d{3})+|\d{4,8})(?:[.,]00)?$/i);
+      if (!m) { lalu = t; return; }
+      let nama = m[1], qty = 1, sat = '';
+      const u = nama.match(/(\d+(?:[.,]\d+)?)\s*(kg|gram|gr|liter|ltr|ml|pcs|pack|pak|ikat)\b/i), kali = nama.match(/(\d+)\s*[x@]\s*(?:rp\.?)?\s*[\d.,]*/i);
+      if (u) { qty = +u[1].replace(',', '.'); sat = { gr: 'gram', ltr: 'liter', pak: 'pack' }[u[2].toLowerCase()] || u[2].toLowerCase(); }
+      if (kali) qty = (u ? qty : 1) * +kali[1];
+      nama = nama.replace(kali ? kali[0] : '', '').replace(u ? u[0] : '', '').replace(/[^\p{L}\p{N} ]/gu, ' ').trim();
+      if (!/\p{L}{2}/u.test(nama)) nama = /\p{L}{2}/u.test(lalu) ? lalu : '';
+      lalu = '';
+      if (nama) daftar.push(barisBaru(nama, qty, sat, +m[2].replace(/[.,]/g, '')));
+    });
+  }
+  el('s-foto').onchange = async () => {
+    const f = el('s-foto').files[0]; if (!f || !D) return;
+    el('b-info').textContent = 'Membaca struk...';
+    try {
+      const img = await createImageBitmap(f), c = document.createElement('canvas');
+      let sisi = 1800, data = '';
+      do {
+        const k = Math.min(1, sisi / Math.max(img.width, img.height));
+        c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        data = c.toDataURL('image/jpeg', 0.75); sisi *= 0.85;
+      } while (data.length > 380000);
+      const r = await api('ocr', { gambar: data });
+      if (r.login) return sesiHabis();
+      if (!r.ok) throw new Error(r.error);
+      el('s-teks').textContent = r.teks; daftar = []; urai(String(bersih(r.teks))); gambarScan();
+      el('b-info').textContent = daftar.length ? 'Cek nama, jumlah, dan harga sebelum disimpan.' : 'Tidak ada barang terbaca. Tambah baris manual atau foto ulang.';
+    } catch (e) { el('b-info').textContent = 'Gagal membaca struk: ' + e.message; }
+    el('s-foto').value = '';
+  };
+  el('s-isi').onchange = e => {
+    const x = daftar[e.target.closest('tr').dataset.i], k = e.target.dataset.k; x[k] = e.target.value;
+    const s = k === 'item' && cari(x.item); if (s) { x.kategori = s.kategori; x.satuan = s.satuan; gambarScan(); }
+  };
+  el('s-tambah').onclick = () => { if (D) { daftar.push(barisBaru('', 1, '', '')); gambarScan(); } };
+  el('s-simpan').onclick = async () => {
+    if (daftar.some(x => !x.item || !(x.qty > 0) || !(x.total > 0))) return showToast('Lengkapi nama, jumlah, dan total tiap baris', 'error');
+    el('s-simpan').disabled = true;
+    while (daftar.length) {
+      const x = daftar[0];
+      if (!await catat({ ...x, tanggal: el('s-tgl').value, jenis: 'Pembelian', harga: x.total / x.qty, sumber: 'Otomatis' })) break;
+      daftar.shift(); gambarScan();
+    }
+    el('s-simpan').disabled = false;
+  };
+  let idProduksi = null;
+  el('p-simpan').onclick = async () => {
+    const bahan = [...el('bel').querySelectorAll('.p-baris')].map(r => { const [a, b, c] = r.querySelectorAll('input,select'); return { item: a.value, qty: b.value, satuan: c.value }; }).filter(x => x.item);
+    idProduksi = idProduksi || 'P-' + Date.now();
+    if (await muat({ aksi: 'produksi', id: idProduksi, item: el('p-item').value, qty: el('p-qty').value, satuan: el('p-sat').value, bahan })) {
+      idProduksi = null; showToast('Produksi tersimpan');
+      el('bel').querySelectorAll('#p-item,#p-qty,.p-baris input').forEach(i => i.value = '');
+    }
+  };
   el('r-menu').onchange = isiResep;
   el('b-item').onchange = () => { const s = D && D.stok.find(x => x.item === el('b-item').value); if (s) el('b-sat').value = s.satuan; };
   el('b-unduh').onclick = () => {
@@ -1801,6 +1873,7 @@ addEventListener('DOMContentLoaded', () => {
   };
   el('bel').addEventListener('click', e => {
     const d = e.target.dataset;
+    if (d.buang) { daftar.splice(+d.buang, 1); gambarScan(); }
     if (d.t) { tab = +d.t; bagian(); }
     if (d.p) {
       const [y, m, t] = hari.split('-').map(Number), iso = (bl, tg) => new Date(Date.UTC(y, bl, tg)).toISOString().slice(0, 10);
