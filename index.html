@@ -34,7 +34,7 @@
       <input id="ad-kg" type="number" step="any" placeholder="Berapa kg" style="${inp};width:130px"><button id="ad-buat" style="${btn}">Produksi</button></div>
       <div id="ad-butuh"></div></section>
     <section id="ad-stok" style="display:grid;gap:8px"></section></div>`;
-  document.body.append(tombol, kotak);
+  document.documentElement.append(tombol, kotak);
 
   async function kirim(data) {
     const r = await (await asli(url, { method: 'POST', body: JSON.stringify({ action: 'belanja', token, data: { dari: '0000', sampai: '9999', ...data } }) })).json();
